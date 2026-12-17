@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!-- data-bs-theme: tema di Bootstrap (light/dark), gestito dal JS (ui/tema.js) -->
+<html lang="it" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lybra - Informazioni</title>
+    <!-- Stessi file della pagina principale: Bootstrap prima, poi il nostro CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
+    </style>
+</head>
+
+<body>
+    <!-- sticky-top sull'header (non sulla barra): un elemento sticky resta fermo solo dentro
+         il suo contenitore. Con sticky-top sulla <nav>, il contenitore era l'header, alto quanto
+         la barra stessa, quindi la barra non restava mai ferma. Così invece resta in alto -->
+    <header class="sticky-top">
+        <!-- navbar-expand-lg: su desktop le voci sono in riga, sotto i 992px stanno nel menu ☰.
+             vetro: effetto vetro smerigliato (nel CSS) -->
+        <nav id="navBar" class="navbar navbar-expand-lg vetro rounded-4 shadow-sm px-3 py-1 mb-3">
+            <h1 class="m-0"><a href="index.html">Lybra</a></h1>
+
+            <div id="azioniBarra" class="d-flex align-items-center ms-auto me-2 me-lg-0 order-lg-1">
+                <!-- Account: menu a tendina (dropdown di Bootstrap).
+                     data-bs-auto-close="outside": non si chiude cliccando al suo interno -->
+                <div class="dropdown">
+                    <button type="button" id="bottoneAccount" class="btn btn-sm btn-outline-lybra rounded-circle bottoneAccount"
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static"
+                        aria-expanded="false" aria-label="Impostazioni">
+                        <i class="fa-solid fa-user"></i>
+                    </button>
+
+                    <div id="menuAccount" class="dropdown-menu dropdown-menu-end p-2">
+                        <!-- Tema e modalità semplificata: le scritte le cambia il JS (ui/tema.js) -->
+                        <button id="themeButton" type="button" class="dropdown-item rounded">Tema scuro</button>
+                        <button id="semplificataButton" type="button" class="dropdown-item rounded">Modalità semplificata</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottone ☰: c'è sempre. data-bs-toggle="collapse" apre/chiude il menu -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipale" aria-controls="menuPrincipale" aria-expanded="false"
+                aria-label="Apri il menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Il menu: collapse navbar-collapse = nascosto finché non tocchi ☰ -->
+            <div class="collapse navbar-collapse" id="menuPrincipale">
+                <!-- Voci in colonna, allineate a sinistra (align-items-start) -->
+                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3 py-2 py-lg-0">
+                    <a class="linkNav" href="index.html">La tua libreria</a>
+                    <a class="linkNav" href="#privacy">Privacy</a>
+                    <a class="linkNav" href="#help">Help</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="paginaInfo">
+        <!-- ===== HERO (versione più bassa di quella della pagina principale) ===== -->
+        <section id="hero" class="heroPiccola rounded-4 shadow-sm d-flex align-items-center justify-content-center p-4">
+            <div class="heroBox text-center rounded-4 px-4 py-4">
+                <p class="titoloHero m-0">Informazioni</p>
+                <p class="m-0 mt-1">Chi siamo, come funziona Lybra e come trattiamo i tuoi dati.</p>
+                <!-- Indice della pagina: pillole che portano alle sezioni -->
+                <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                    <a href="#aboutUs" class="btn btn-sm btn-outline-lybra rounded-pill">About us</a>
+                    <a href="#terms" class="btn btn-sm btn-outline-lybra rounded-pill">Terms</a>
+                    <a href="#privacy" class="btn btn-sm btn-outline-lybra rounded-pill">Privacy</a>
+                    <a href="#help" class="btn btn-sm btn-outline-lybra rounded-pill">Help</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ABOUT US =====
+             Ogni sezione è una card vetro con il suo id (prima c'erano 4 div con lo stesso id "aiuto":
+             un id deve essere unico nella pagina) -->
+        <section id="aboutUs" class="vetro rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="titoloSezione mb-3"><span class="flowers">✿</span> About us</h2>
+            <p class="m-0">
+                Benvenuti nel vostro angolo di paradiso letterario. La nostra piattaforma nasce dalla passione
+                condivisa per la lettura e dal desiderio di offrire a ogni lettore uno spazio digitale intimo e
+                ordinato dove custodire le proprie storie del cuore. Che si tratti di organizzare i libri letti,
+                monitorare i progressi di lettura in tempo reale o pianificare le prossime avventure tra le
+                pagine, il nostro obiettivo è accompagnarvi passo dopo passo nel vostro percorso culturale.
+                Crediamo che ogni libro lasci un segno: per questo vi offriamo gli strumenti ideali per
+                raccogliere recensioni, valutazioni e note personali, trasformando la vostra libreria virtuale
+                in un archivio unico e ricco di significato.
+            </p>
+        </section>
+
+        <!-- ===== TERMS =====
+             I paragrafi separati da <br /><br /> diventano veri paragrafi con un sottotitolo (h3) -->
+        <section id="terms" class="vetro rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="titoloSezione mb-3"><span class="flowers">✿</span> Terms</h2>
+            <p>
+                Accedendo o utilizzando la nostra piattaforma, l'utente accetta di rispettare e vincolarsi ai
+                seguenti Termini e Condizioni. Se non accetti questi termini, ti invitiamo a non utilizzare il
+                servizio.
+            </p>
+
+            <h3>Account e Utilizzo Personale</h3>
+            <p>
+                Il servizio è progettato per un utilizzo personale e di catalogazione privata.
+                L'utente è l'unico responsabile della correttezza dei dati inseriti e della conservazione delle
+                informazioni salvate all'interno della propria libreria virtuale.
+            </p>
+
+            <h3>Proprietà dei Contenuti</h3>
+            <!-- list-unstyled: elenco senza pallini, solo per separare le due voci -->
+            <ul class="list-unstyled">
+                <li class="mb-2">
+                    <strong>Contenuti dell'utente:</strong> tutti i testi, le recensioni, le valutazioni e le note
+                    inserite dall'utente rimangono di sua proprietà esclusiva.
+                </li>
+                <li>
+                    <strong>Piattaforma:</strong> il codice sorgente, il design grafico, i loghi e la struttura del
+                    sito sono protetti dai diritti di proprietà intellettuale e non possono essere copiati,
+                    modificati o riutilizzati senza autorizzazione.
+                </li>
+            </ul>
+
+            <h3>Limitazione di Responsabilità</h3>
+            <p>
+                Il servizio viene fornito "così com'è" e "come disponibile", senza garanzie di alcun tipo, esplicite
+                o implicite.
+            </p>
+            <p>
+                Non ci assumiamo alcuna responsabilità per eventuali perdite di dati, malfunzionamenti temporanei
+                della piattaforma o interruzioni del servizio dovute a manutenzione o problemi tecnici. Si consiglia
+                di effettuare periodicamente un backup dei propri dati di catalogazione.
+            </p>
+
+            <h3>Modifiche ai Termini</h3>
+            <p class="m-0">
+                Ci riserviamo il diritto di aggiornare o modificare i presenti Termini e Condizioni in qualsiasi
+                momento. Eventuali modifiche entreranno in vigore immediatamente dopo la loro pubblicazione sul
+                sito. L'utilizzo continuato della piattaforma costituisce accettazione dei termini modificati.
+            </p>
+        </section>
+
+        <!-- ===== PRIVACY ===== -->
+        <section id="privacy" class="vetro rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="titoloSezione mb-3"><span class="flowers">✿</span> Privacy</h2>
+            <p class="m-0">
+                L'Informativa sulla Privacy stabilisce che vengono memorizzati esclusivamente i dati inseriti
+                volontariamente dall'utente, come titoli, autori, generi, stato di lettura, recensioni, valutazioni
+                e note personali. Tali informazioni sono utilizzate unicamente per consentire la gestione della
+                libreria virtuale e il monitoraggio dei progressi di lettura, e non vengono mai cedute a terze parti
+                o impiegate per finalità commerciali, di profilazione o di marketing. I dati sono gestiti localmente
+                o in base all'architettura tecnica configurata per il sito, e l'informativa stessa può essere
+                aggiornata periodicamente tramite la pubblicazione delle relative modifiche sulle pagine della
+                piattaforma.
+            </p>
+        </section>
+
+        <!-- ===== HELP ===== -->
+        <section id="help" class="vetro rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="titoloSezione mb-3"><span class="flowers">✿</span> Help</h2>
+            <p>
+                Utilizzare la tua libreria personale è semplice e intuitivo. Per inserire un nuovo titolo ti basta
+                compilare il modulo nella pagina principale, dove l'unico campo obbligatorio è il titolo, e
+                selezionare lo scaffale corretto insieme a genere, valutazione, percentuale di avanzamento o note
+                personali. Per i libri in corso o completati puoi monitorare facilmente i tuoi progressi grazie a una
+                barra di avanzamento visiva e a un indicatore dedicato. Tutti i libri salvati sono organizzati per
+                categoria all'interno della tua collezione, dove potrai aggiornare le note, modificare lo stato di
+                lettura o eliminare un titolo in qualsiasi momento tramite i comandi presenti su ciascuna scheda.
+                Infine, ti ricordiamo che tutti i dati inseriti rimangono strettamente personali, protetti e visibili
+                soltanto a te per la gestione della tua biblioteca virtuale.
+            </p>
+            <!-- Invito a tornare alla libreria -->
+            <div class="text-center mt-4">
+                <a href="index.html" class="btn btn-lybra rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Torna alla libreria
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Stesso footer della pagina principale: qui i link portano alle sezioni di questa pagina -->
+    <footer class="vetro rounded-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 py-3 px-3 px-md-4 mt-4">
+        <ul id="info" class="list-unstyled d-flex flex-wrap justify-content-center column-gap-3 m-0">
+            <li><a href="#aboutUs">About us</a></li>
+            <li><a href="#terms">Terms</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#help">Help</a></li>
+        </ul>
+
+        <div id="social" class="d-flex gap-2">
+            <a href="https://github.com/lisasciacca" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/lisa-irene-sciacca/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+
+        <!-- aria-hidden: il fiore è solo decorazione, gli screen reader lo saltano -->
+        <p id="copyright" class="small m-0">© 2026 Lisa Irene Sciacca <span class="flowers" aria-hidden="true">❀</span></p>
+    </footer>
+
+    <!-- JavaScript di Bootstrap: serve per il menu ☰ (collapse) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Stesso main.js della pagina principale: qui partono solo tema, modalità semplificata e menu
+         (il codice della libreria parte solo se trova la lista dei libri) -->
+    <script type="module" src="assets/js/main.js"></script>
+</body>
+
+</html>

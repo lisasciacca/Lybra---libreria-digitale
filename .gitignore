@@ -1,0 +1,2 @@
+# pacchetti scaricati con npm: non vanno su Git, si ricreano con "npm install"
+node_modules/

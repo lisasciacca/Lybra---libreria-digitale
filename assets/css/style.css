@@ -1,0 +1,813 @@
+/* =========================================================
+   Lybra - CSS
+   Layout, spaziature e componenti vengono da Bootstrap (classi nell'HTML).
+   Qui restano solo colori, font e dettagli personali.
+   Le regole usano il CSS ANNIDATO: "&" indica il selettore che contiene la regola.
+   ========================================================= */
+
+/* ===== Variabili colore ===== */
+:root {
+    /* Palette ricavata dalla foto della hero (header2.jpg) */
+    --testo: oklch(0.29 0.025 70);                        /* bruno scurissimo */
+    --accento: oklch(0.42 0.055 70);                      /* bruno: bottoni e dettagli */
+    --accento-trasparente: oklch(0.42 0.055 70 / 0.9);
+    --accento-chiaro: oklch(0.54 0.045 72);               /* hover */
+    --su-accento: oklch(0.98 0.004 85);                   /* testo sui bottoni */
+    --barra: oklch(0.61 0.045 78);                        /* sabbia: barra di avanzamento */
+    --sfondo: oklch(0.96 0.008 85);
+    --sfondo-scuro: oklch(0.23 0.015 70);
+    --bordo-vetro: oklch(0.87 0.012 85);
+    --bordo-scuro: oklch(0.4 0.025 70);
+    --testo-scuro: oklch(0.93 0.008 85);                  /* testo del tema scuro */
+
+    /* Copertine senza immagine: una tinta per scaffale */
+    --copertina-letto: oklch(0.44 0.055 70);
+    --copertina-in-corso: oklch(0.32 0.03 70);
+    --copertina-desiderio: oklch(0.54 0.035 100);
+}
+
+body {
+    font-family: "Spectral", Arial, Helvetica, sans-serif;
+    max-width: 992px;
+    margin: 0 auto;
+    padding: 10px;
+    color: var(--testo);
+    background-color: var(--sfondo);
+}
+
+/* Le sezioni si fermano sotto la barra fissa quando ci si arriva dai link del menu */
+section {
+    scroll-margin-top: 90px;
+}
+
+/* ===== Font dei titoli ===== */
+h1,
+.titoloSezione,
+.titoloHero {
+    font-family: "Pinyon Script", Arial, Helvetica, sans-serif;
+}
+
+.titoloSezione {
+    font-size: 2rem;
+}
+
+/* Titolo più piccolo dentro una sezione (es. "Le tue letture preferite") */
+.titoloSezione.sottotitolo {
+    font-size: 1.6rem;
+}
+
+.flowers {
+    font-weight: lighter;
+    color: var(--accento);
+}
+
+/* ===== Effetto vetro =====
+   Usato da barra, sezioni e footer: bianco semitrasparente + sfocatura di ciò che sta dietro */
+.vetro {
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--bordo-vetro);
+}
+
+/* ===== Bottoni personalizzati =====
+   Bootstrap disegna i .btn usando delle variabili CSS: basta cambiarle */
+
+/* Bottone pieno */
+.btn-lybra {
+    --bs-btn-bg: var(--accento-trasparente);
+    --bs-btn-border-color: var(--accento-trasparente);
+    --bs-btn-color: var(--su-accento);
+    --bs-btn-hover-bg: var(--accento-chiaro);
+    --bs-btn-hover-border-color: var(--accento-chiaro);
+    --bs-btn-hover-color: var(--su-accento);
+    --bs-btn-active-bg: var(--accento-chiaro);
+    --bs-btn-active-border-color: var(--accento-chiaro);
+    --bs-btn-active-color: var(--su-accento);
+}
+
+/* Bottone con solo il bordo (filtri, "Vai alla libreria", "Mostra profilo").
+   Con la classe "active" diventa pieno: così si vede il filtro selezionato */
+.btn-outline-lybra {
+    --bs-btn-color: var(--accento);
+    --bs-btn-border-color: var(--accento);
+    --bs-btn-hover-bg: var(--accento-chiaro);
+    --bs-btn-hover-border-color: var(--accento-chiaro);
+    --bs-btn-hover-color: var(--su-accento);
+    --bs-btn-active-bg: var(--accento-trasparente);
+    --bs-btn-active-border-color: var(--accento-trasparente);
+    --bs-btn-active-color: var(--su-accento);
+}
+
+/* ===== Barra di navigazione ===== */
+#navBar {
+    & h1 {
+        font-size: 2.4rem;
+
+        & a {
+            color: inherit;
+            text-decoration: none;
+        }
+    }
+
+    /* Link con sottolineatura che "scorre" da sinistra al passaggio del mouse */
+    & .linkNav {
+        position: relative;
+        color: var(--testo);
+        text-decoration: none;
+        font-weight: 500;
+
+        /* La linea: parte larga 0 e si allarga fino al 100% */
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 1px;
+            background-color: var(--accento-chiaro);
+            transition: width 0.25s ease;
+        }
+
+        &:hover {
+            color: var(--accento-chiaro);
+
+            &::after {
+                width: 100%;
+            }
+        }
+    }
+}
+
+/* ----- Barra su smartphone: logo più piccolo (i link stanno nel menu ☰) -----
+   575.98px è il limite "sm" di Bootstrap: sotto questa larghezza siamo su smartphone */
+@media (max-width: 575.98px) {
+    #navBar {
+        & h1 {
+            font-size: 1.8rem;
+        }
+    }
+}
+
+/* ----- Menu ☰: riquadro piccolo sotto il bottone, invece che a tutta larghezza -----
+   Bootstrap dà a .navbar-collapse flex-basis: 100% (va a capo e prende tutta la barra) */
+#menuPrincipale {
+    position: absolute;        /* esce dalla barra e si appoggia sopra la pagina; la barra non si allunga */
+    top: calc(100% + 0.5rem);  /* rispetto alla <nav> (Bootstrap le dà position: relative): subito sotto */
+    right: 0;                  /* allineato al bordo destro, sotto il ☰ */
+    flex-basis: auto;          /* annulla il "100%" di Bootstrap */
+    min-width: 200px;
+    padding: 0 1.25rem;
+    border-radius: 1rem;
+    /* Come il vetro della barra, ma meno trasparente: il testo della pagina sotto non disturba */
+    background-color: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--bordo-vetro);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+/* ----- Bottone ☰: niente alone di focus (il box-shadow che Bootstrap aggiunge dopo il click) ----- */
+#navBar .navbar-toggler:focus {
+    box-shadow: none;
+}
+
+/* ----- Bottone account: tondo, con l'icona o l'iniziale ----- */
+.bottoneAccount {
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    font-weight: 600;
+}
+
+/* Su smartphone "+ Aggiungi libro" resta solo "+": tondo come il bottone account */
+@media (max-width: 575.98px) {
+    #azioniBarra > .btn {
+        width: 2.1rem;
+        height: 2.1rem;
+        padding: 0;
+    }
+}
+
+/* Menu account. Le variabili --bs-dropdown-* sono quelle di Bootstrap */
+#menuAccount {
+    --bs-dropdown-link-active-bg: var(--accento);
+    --bs-dropdown-link-active-color: var(--su-accento);
+    min-width: 240px;
+    border-radius: 1rem;
+}
+
+/* ----- Desktop: i link stanno in riga nella barra, accanto al logo, senza ☰ -----
+   Due id (#navBar #menuPrincipale) per vincere sulle regole del riquadro, anche nel tema scuro */
+@media (min-width: 992px) {
+    #navBar #menuPrincipale {
+        position: static;
+        justify-content: flex-start;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        box-shadow: none;
+        font-size: 0.9rem;
+    }
+
+    /* Un po' di spazio tra il logo e le voci */
+    #navBar h1 {
+        margin-right: 1rem !important;
+    }
+}
+
+/* ===== Hero ===== */
+#hero {
+    min-height: 260px;
+    /* Velo sopra la foto: stesso colore dello sfondo della pagina al 30%.
+       Così la foto sembra un po' trasparente, ma il riquadro al centro resta nitido
+       (opacity invece sbiadirebbe tutto il contenuto della sezione).
+       Per un effetto più o meno forte, cambia 0.3 in --velo-hero */
+    --velo-hero: oklch(0.96 0.008 85 / 0.3);
+    background-image: linear-gradient(var(--velo-hero), var(--velo-hero)), url('../img/header2.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Riquadro centrale effetto vetro */
+    & .heroBox {
+        max-width: min(560px, 100%);
+        background-color: rgba(255, 255, 255, 0.45);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+
+        & p {
+            color: #111;
+        }
+
+        & .titoloHero {
+            font-size: 2.8rem;
+            line-height: 1.2;
+            color: var(--accento);
+        }
+    }
+}
+
+/* Versione più bassa della hero (pagina aboutUs.html).
+   #hero.heroPiccola: id + classe, così vince sul min-height di #hero */
+#hero.heroPiccola {
+    min-height: 200px;
+}
+
+/* Su smartphone la hero è compatta: titolo e bottoni più piccoli */
+@media (max-width: 575.98px) {
+    #hero {
+        min-height: 0;
+
+        & .heroBox .titoloHero {
+            font-size: 2rem;
+        }
+
+        & .heroBox p {
+            font-size: 0.9rem;
+        }
+
+        & .btn {
+            font-size: 0.85rem;
+            padding-inline: 0.75rem !important;
+        }
+    }
+}
+
+/* ===== Pagina informazioni (aboutUs.html) ===== */
+.paginaInfo {
+    /* Sottotitoli dei Terms */
+    & h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--accento);
+        margin-top: 1.25rem;
+    }
+
+    /* Testo giustificato da tablet in su; su smartphone allineato a sinistra
+       (giustificato su righe corte crea spazi troppo larghi tra le parole) */
+    /* :not(#hero): la hero resta centrata */
+    & section:not(#hero) p,
+    & section:not(#hero) li {
+        @media (min-width: 768px) {
+            text-align: justify;
+        }
+    }
+}
+
+/* ===== Campi dei form (modale e modifica) ===== */
+.form-control,
+.form-select {
+    &:focus {
+        background-color: oklch(0.95 0.015 85);
+        color: var(--testo);
+    }
+}
+
+/* Nasconde le freccette dei campi anno (form principale e modifica) */
+#year,
+.modAnno {
+    -moz-appearance: textfield;   /* Firefox */
+    appearance: textfield;
+
+    /* Chrome, Edge, Safari */
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
+
+/* ===== Ricerca su Open Library (nella modale "Aggiungi libro") ===== */
+
+/* Lista dei risultati: al massimo 300px, poi scorre */
+#risultati {
+    max-height: 300px;
+    overflow-y: auto;
+
+    /* Parte cliccabile (titolo + autore): al passaggio del mouse il titolo cambia colore */
+    & .info {
+        color: inherit;
+
+        &:hover .titoloRisultato {
+            color: var(--accento-chiaro);
+            text-decoration: underline;
+        }
+    }
+
+    & .titoloRisultato {
+        font-weight: 500;
+    }
+}
+
+/* "oppure inseriscilo a mano" con una linea a sinistra e una a destra */
+.separatore {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;   /* le due linee occupano lo spazio libero ai lati del testo */
+        border-top: 1px solid var(--bs-border-color);
+    }
+}
+
+/* Descrizioni da Open Library: le parole lunghissime (es. un indirizzo web) vanno a capo
+   invece di uscire dal riquadro */
+#dettagliDescrizione,
+#meseDescrizione {
+    overflow-wrap: anywhere;
+}
+
+/* "Fonte: Wikipedia" sotto la descrizione: su una riga sua, solo quando non è nascosta */
+.fonteDescrizione:not([hidden]) {
+    display: block;
+    color: var(--accento);
+}
+
+/* Copertina nella modale dei dettagli: non più alta di 360px */
+#dettagliCopertina {
+    max-height: 360px;
+}
+
+/* Titolo della modale in Pinyon Script, un po' più grande */
+#modaleLibro .modal-title,
+#modaleDettagli .modal-title {
+    font-size: 2.2rem;
+}
+
+/* ===== Libreria ===== */
+
+/* Select dell'ordinamento: larghe quanto serve, a tutta larghezza su smartphone */
+#filtri .form-select {
+    width: auto;
+    min-width: 180px;
+
+    @media (max-width: 575.98px) {
+        flex: 1 1 100%;    /* ogni select a tutta larghezza, una sotto l'altra */
+        min-width: 0;
+    }
+}
+
+/* Messaggio quando non ci sono libri da mostrare */
+.listaVuota {
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* Il menu ⋯ deve stare sopra la sezione successiva */
+#secLibrary {
+    position: relative;
+    z-index: 1;
+}
+
+/* Schede affiancate: tante colonne quante ce ne stanno (almeno 300px l'una) */
+#ulLista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    align-items: start;
+    gap: 0.75rem;
+
+    /* Messaggio di lista vuota e form di modifica: tutta la riga */
+    & .listaVuota,
+    & .inModifica {
+        grid-column: 1 / -1;
+    }
+
+    & .divbook {
+        color: inherit;
+        font-size: inherit;
+
+        &:hover .title {
+            color: var(--accento-chiaro);
+            text-decoration: underline;
+        }
+    }
+}
+
+.schedaLibro {
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--bordo-vetro);
+}
+
+/* min-width: 0 lascia andare a capo i titoli lunghi senza allargare la scheda */
+.datiScheda {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Riquadro della copertina: il colore cambia con lo scaffale */
+.copertinaScheda {
+    position: relative;
+    flex: 0 0 80px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    padding: 0.35rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: oklch(0.97 0.01 80);
+    background-color: var(--copertina-letto);
+
+    & img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.reading .copertinaScheda {
+    background-color: var(--copertina-in-corso);
+}
+
+.wishlist .copertinaScheda {
+    background-color: var(--copertina-desiderio);
+}
+
+.bottoneAzioni {
+    color: inherit;
+    line-height: 1;
+    font-size: 1.25rem;
+}
+
+.title {
+    font-weight: 500;
+}
+
+.rating {
+    font-size: 0.9em;
+}
+
+.percentuale::after {
+    content: " %";
+    font-weight: bold;
+}
+
+.stellina::after {
+    content: " ★";
+}
+
+/* Barra di avanzamento: componente "progress" di Bootstrap, colori tramite le sue variabili */
+.barra {
+    --bs-progress-height: 8px;
+    --bs-progress-bg: oklch(0.9 0.008 85);
+    --bs-progress-bar-bg: var(--barra);
+}
+
+/* Freccia del bottone del profilo: ruota di 180° quando è aperto.
+   aria-expanded lo aggiorna Bootstrap da solo */
+#btnProfilo {
+    & .freccia {
+        transition: transform 0.3s ease;
+    }
+
+    &[aria-expanded="true"] .freccia {
+        transform: rotate(180deg);
+    }
+}
+
+/* ===== Recensione dentro la scheda del libro ===== */
+.recensioneScheda {
+    & summary {
+        cursor: pointer;
+        color: var(--accento);
+    }
+
+    /* Si vede solo la scritta giusta */
+    & .quandoAperta,
+    &[open] .quandoChiusa {
+        display: none;
+    }
+
+    &[open] .quandoAperta {
+        display: inline;
+    }
+
+    & p {
+        border-left: 2px solid var(--accento);
+    }
+}
+
+/* ===== Libro del mese ===== */
+#bookMonth {
+    & .autoreMese {
+        font-style: italic;
+        color: var(--accento);
+    }
+
+    & p {
+        text-align: justify;
+    }
+
+    /* Descrizione: solo le prime 5 righe, con i puntini alla fine */
+    & #meseDescrizione.limitata {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+        overflow: hidden;
+    }
+
+    & #meseLeggiTutto {
+        color: var(--accento);
+    }
+
+    /* Copertina: al massimo 200px di larghezza (img-fluid la riduce se la colonna è più stretta) */
+    & img {
+        max-width: 200px;
+    }
+}
+
+/* ===== Home a due colonne (computer) ===== */
+@media (min-width: 992px) {
+    /* Libreria larga due terzi, a destra un terzo */
+    #colonneHome {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        column-gap: 1.5rem;
+        align-items: start;
+    }
+
+    #secLibrary {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #bookMonth {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* Colonna stretta: copertina sopra e testo sotto, entrambi a tutta larghezza.
+       !important serve per vincere sulle classi order-* di Bootstrap */
+    #meseContenuto {
+        & .col-md-8,
+        & .col-md-4 {
+            width: 100%;
+        }
+
+        & .col-md-4 {
+            order: 0 !important;
+        }
+
+        & .col-md-8 {
+            order: 1 !important;
+        }
+    }
+}
+
+/* ===== Footer ===== */
+footer {
+    & #info a {
+        text-decoration: none;
+        color: var(--accento);
+
+        &:hover {
+            color: var(--accento-chiaro);
+        }
+    }
+
+    & #social i {
+        font-size: 1.4rem;
+        padding: 4px;
+        color: var(--accento);
+
+        &:hover {
+            color: var(--accento-chiaro);
+        }
+    }
+}
+
+/* ===== Tema scuro =====
+   Il JS mette data-bs-theme="dark" su <html>: Bootstrap scurisce i suoi componenti
+   (modale, campi, bordi...), qui aggiungiamo i colori di Lybra. */
+[data-bs-theme="dark"] {
+    /* Sul fondo scuro i bottoni sono color sabbia chiara, con il testo scuro */
+    --accento: oklch(0.78 0.04 82);
+    --accento-trasparente: oklch(0.78 0.04 82);
+    --accento-chiaro: oklch(0.86 0.03 85);
+    --su-accento: oklch(0.23 0.015 70);
+    --barra: oklch(0.72 0.045 80);
+
+    & body {
+        background-color: var(--sfondo-scuro);
+        color: var(--testo-scuro);
+    }
+
+    & .vetro {
+        background-color: oklch(0.23 0.015 70 / 0.75);
+        border-color: var(--bordo-scuro);
+    }
+
+    /* Menu ☰: scuro come la barra */
+    & #menuPrincipale {
+        background-color: oklch(0.23 0.015 70 / 0.97);
+        border-color: var(--bordo-scuro);
+    }
+
+    & #navBar .linkNav {
+        color: var(--testo-scuro);
+
+        &:hover {
+            color: var(--accento-chiaro);
+        }
+    }
+
+    & #menuAccount {
+        background-color: var(--sfondo-scuro);
+        border-color: var(--bordo-scuro);
+    }
+
+    /* Hero: nel tema scuro il velo sulla foto è scuro */
+    & #hero {
+        --velo-hero: oklch(0.23 0.015 70 / 0.4);
+    }
+
+    /* Hero: riquadro vetro scuro con testo chiaro */
+    & #hero .heroBox {
+        background-color: oklch(0.23 0.015 70 / 0.55);
+        border-color: rgba(255, 255, 255, 0.2);
+
+        & p {
+            color: var(--testo-scuro);
+        }
+
+        & .titoloHero {
+            color: var(--accento-chiaro);
+        }
+    }
+
+    /* Sul fondo scuro bordi e testi dei bottoni usano il tono più chiaro */
+    & .btn-outline-lybra {
+        --bs-btn-color: var(--accento-chiaro);
+        --bs-btn-border-color: var(--accento-chiaro);
+    }
+
+    & .schedaLibro {
+        background-color: rgba(255, 255, 255, 0.06);
+        border-color: var(--bordo-scuro);
+    }
+
+    & .modal-content {
+        background-color: var(--sfondo-scuro);
+    }
+
+    & #bookMonth .autoreMese,
+    & .flowers,
+    & .paginaInfo h3 {
+        color: var(--accento-chiaro);
+    }
+
+    /* Parte vuota della barra di avanzamento meno abbagliante */
+    & .barra {
+        --bs-progress-bg: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Link e icone del footer nel tono più chiaro, leggibile sul fondo scuro */
+    & footer #info a,
+    & footer i {
+        color: var(--accento-chiaro);
+    }
+}
+
+/* ===== Hero della home: foto grande e testo su una sfumatura =====
+   :not(.heroPiccola) = non tocca la hero di aboutUs.html.
+   Sta dopo il tema scuro: a parità di "peso" vince la regola scritta per ultima */
+#hero:not(.heroPiccola) {
+    /* Su smartphone il testo occupa tutta la larghezza: velo uniforme */
+    background-image: linear-gradient(oklch(0.97 0.008 85 / 0.82), oklch(0.97 0.008 85 / 0.82)), url('../img/header2.jpg');
+
+    & .heroBox {
+        max-width: min(460px, 100%);
+        background-color: transparent;
+        border: 0;
+        backdrop-filter: none;
+    }
+
+    /* Da tablet in su: piena a sinistra (dove c'è il testo, fino a 480px), poi svanisce e lascia la foto */
+    @media (min-width: 768px) {
+        min-height: 320px;
+        background-image: linear-gradient(90deg, oklch(0.97 0.008 85 / 0.96) 0%, oklch(0.97 0.008 85 / 0.85) 480px, oklch(0.97 0.008 85 / 0) max(75%, 580px)), url('../img/header2.jpg');
+    }
+}
+
+[data-bs-theme="dark"] #hero:not(.heroPiccola) {
+    background-image: linear-gradient(oklch(0.23 0.015 70 / 0.82), oklch(0.23 0.015 70 / 0.82)), url('../img/header2.jpg');
+
+    @media (min-width: 768px) {
+        background-image: linear-gradient(90deg, oklch(0.23 0.015 70 / 0.96) 0%, oklch(0.23 0.015 70 / 0.85) 480px, oklch(0.23 0.015 70 / 0) max(75%, 580px)), url('../img/header2.jpg');
+    }
+}
+
+/* =========================================================
+   MODALITÀ SEMPLIFICATA
+   Il JS mette data-semplificata="true" su <html> (bottone nel menu ☰)
+   ========================================================= */
+
+/* Colori: le stesse variabili, con valori diversi. Tutte le regole che usano
+   var(--accento-chiaro) o var(--accento) cambiano da sole.
+   I toni caldi con il daltonismo rosso-verde si confondono; i blu no, e hanno più contrasto */
+[data-semplificata="true"] {
+    --testo: #1b2845;
+    --accento: #1b2845;                /* bottoni e accenti: blu scuro */
+    --accento-trasparente: #1b2845;
+    --accento-chiaro: #0072b2;         /* hover e dettagli: azzurro */
+    --su-accento: whitesmoke;
+    --barra: #1b2845;
+    --copertina-letto: oklch(0.47 0.07 48);
+    --copertina-in-corso: oklch(0.36 0.06 265);
+    --copertina-desiderio: oklch(0.52 0.05 150);
+
+    /* Titoli: carattere normale al posto di quello calligrafico, più facile da leggere */
+    & .titoloSezione,
+    & .titoloHero {
+        font-family: "Spectral", Arial, Helvetica, sans-serif;
+        font-weight: 600;
+    }
+
+    /* Non solo colore: al passaggio del mouse anche la sottolineatura */
+    & a:hover,
+    & #ulLista .divbook:hover .title {
+        text-decoration: underline;
+    }
+
+    /* Errori: un simbolo oltre al rosso */
+    & .text-danger::before,
+    & .invalid-feedback::before {
+        content: "⚠ ";
+    }
+}
+
+/* Tema scuro + semplificata: azzurro più chiaro, leggibile sullo sfondo scuro */
+[data-bs-theme="dark"][data-semplificata="true"] {
+    --accento-chiaro: #56b4e9;
+}
+
+/* Movimento: niente transizioni né animazioni (modali, collapse, menu, sottolineature, freccia).
+   Bootstrap con durata 0 completa subito aperture e chiusure, quindi tutto funziona lo stesso */
+[data-semplificata="true"] *,
+[data-semplificata="true"] *::before,
+[data-semplificata="true"] *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* Niente scorrimento morbido: dai link del menu si salta subito alla sezione */
+html[data-semplificata="true"] {
+    scroll-behavior: auto !important;
+}
+
+/* Stessa cosa, in automatico, per chi ha "Riduci movimento" attivo nel computer o nel telefono.
+   prefers-reduced-motion è una media query che legge un'impostazione dell'utente */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

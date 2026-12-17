@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<!-- data-bs-theme: tema di Bootstrap (light/dark), gestito dal JS (ui/tema.js) -->
+<html lang="it" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lybra - Diario di lettura</title>
+    <!-- Bootstrap: caricato PRIMA del nostro CSS, così in caso di conflitto vincono le nostre regole -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
+    </style>
+</head>
+
+<body>
+    <!-- sticky-top sull'header (non sulla barra): un elemento sticky resta fermo solo dentro
+         il suo contenitore. Con sticky-top sulla <nav>, il contenitore era l'header, alto quanto
+         la barra stessa, quindi la barra non restava mai ferma. Così invece resta in alto -->
+    <header class="sticky-top">
+        <!-- navbar-expand-lg: su desktop i link sono in riga, sotto i 992px stanno nel menu ☰.
+             vetro: effetto vetro smerigliato (nel CSS) -->
+        <nav id="navBar" class="navbar navbar-expand-lg vetro rounded-4 shadow-sm px-3 py-1 mb-3">
+            <h1 class="m-0"><a href="#">Lybra</a></h1>
+
+            <!-- Azioni sempre visibili: "Aggiungi libro" e account.
+                 ms-auto le spinge a destra; order-lg-1 su computer le mette dopo i link -->
+            <div id="azioniBarra" class="d-flex align-items-center gap-2 ms-auto me-2 me-lg-0 order-lg-1">
+                <button type="button" class="btn btn-sm btn-lybra rounded-pill text-nowrap" data-bs-toggle="modal"
+                    data-bs-target="#modaleLibro" aria-label="Aggiungi libro">
+                    <i class="fa-solid fa-plus"></i><span class="d-none d-sm-inline ms-1">Aggiungi libro</span>
+                </button>
+
+                <!-- Account: menu a tendina (dropdown di Bootstrap).
+                     data-bs-auto-close="outside": non si chiude cliccando al suo interno -->
+                <div class="dropdown">
+                    <button type="button" id="bottoneAccount" class="btn btn-sm btn-outline-lybra rounded-circle bottoneAccount"
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-display="static"
+                        aria-expanded="false" aria-label="Account e impostazioni">
+                        <!-- Da loggata renderAuthBox mostra l'iniziale al posto dell'icona -->
+                        <span id="iconaAccount"><i class="fa-solid fa-user"></i></span>
+                        <span id="inizialeAccount" hidden></span>
+                    </button>
+
+                    <div id="menuAccount" class="dropdown-menu dropdown-menu-end p-2">
+                        <!-- NON LOGGATO: il form di accesso -->
+                        <div id="authOspite">
+                            <form id="form-login" class="px-2 pt-1">
+                                <label for="loginUsername" class="form-label small mb-1">Username</label>
+                                <input type="text" id="loginUsername" name="username" class="form-control form-control-sm mb-2"
+                                    value="emilys" autocomplete="username" required>
+                                <label for="loginPassword" class="form-label small mb-1">Password</label>
+                                <input type="password" id="loginPassword" name="password" class="form-control form-control-sm mb-2"
+                                    value="emilyspass" autocomplete="current-password" required>
+                                <!-- Errore del login (al posto dell'alert della slide) -->
+                                <p id="loginErrore" class="small text-danger mb-2" role="alert" hidden></p>
+                                <button type="submit" id="bottoneAccedi" class="btn btn-sm btn-lybra rounded-pill w-100">Accedi</button>
+                            </form>
+                            <hr class="dropdown-divider">
+                        </div>
+
+                        <!-- LOGGATO: saluto e link al profilo (nascosti finché non fai il login) -->
+                        <div id="authUtente" hidden>
+                            <p id="salutoUtente" class="fw-semibold px-3 py-1 m-0"></p>
+                            <a class="dropdown-item rounded" href="#profilo-section" id="linkProfilo">Il tuo profilo</a>
+                        </div>
+
+                        <!-- Tema e modalità semplificata: le scritte le cambia il JS (ui/tema.js) -->
+                        <button id="themeButton" type="button" class="dropdown-item rounded">Tema scuro</button>
+                        <button id="semplificataButton" type="button" class="dropdown-item rounded">Modalità semplificata</button>
+                        <button type="button" id="bottoneEsci" class="dropdown-item rounded" hidden>Esci</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottone ☰: c'è sempre. data-bs-toggle="collapse" apre/chiude il menu -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipale" aria-controls="menuPrincipale" aria-expanded="false"
+                aria-label="Apri il menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Il menu: collapse navbar-collapse = nascosto finché non tocchi ☰ -->
+            <div class="collapse navbar-collapse" id="menuPrincipale">
+                <!-- Voci in colonna, allineate a sinistra (align-items-start) -->
+                <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3 py-2 py-lg-0">
+                    <a class="linkNav" href="#secLibrary">La tua libreria</a>
+                    <a class="linkNav" href="#bookMonth">Libro del mese</a>
+                    <!-- Solo da loggata: lo mostra renderAuthBox -->
+                    <a id="linkProfilo" class="linkNav" href="#profilo-section" hidden>Il tuo profilo</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ===== HERO =====
+             Foto a tutta larghezza con il riquadro vetro al centro e il bottone che apre la modale -->
+        <section id="hero" class="rounded-4 shadow-sm d-flex align-items-center justify-content-center justify-content-md-start p-4 px-md-5">
+            <div class="heroBox text-center text-md-start">
+                <p class="titoloHero m-0">Il tuo diario di lettura</p>
+                <p class="m-0 mt-1">Tieni traccia dei tuoi libri, delle letture in corso e di quelle che sogni.</p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mt-3">
+                    <!-- data-bs-toggle="modal" + data-bs-target: Bootstrap apre la modale #modaleLibro,
+                         senza scrivere JavaScript -->
+                    <button type="button" class="btn btn-lybra rounded-pill px-4" data-bs-toggle="modal"
+                        data-bs-target="#modaleLibro">
+                        <i class="fa-solid fa-plus me-2"></i>Aggiungi libro
+                    </button>
+                    <a href="#secLibrary" class="btn btn-outline-lybra rounded-pill px-4">Vai alla libreria</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PROFILO =====
+             hidden: compare solo dopo il login (mostraProfilo la rende visibile) -->
+        <section id="profilo-section" class="vetro rounded-4 shadow-sm p-4 mt-4" hidden>
+            <!-- Titolo + bottone che apre/chiude il collapse -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <h2 class="titoloSezione m-0"><span class="flowers">✿</span> Il tuo profilo</h2>
+                <button id="btnProfilo" class="btn btn-outline-lybra rounded-pill" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#collapseProfilo" aria-expanded="false"
+                    aria-controls="collapseProfilo">
+                    <span class="testoBottone">Mostra profilo</span>
+                    <i class="fa-solid fa-chevron-down ms-1 freccia"></i>
+                </button>
+            </div>
+
+            <!-- collapse: nascosto all'inizio, si apre verso il basso -->
+            <div class="collapse" id="collapseProfilo">
+                <!-- pt-3 e non mt-3: il margine fuori dal collapse farebbe "saltare" l'animazione -->
+                <div class="row g-4 align-items-center mt-0 pt-3">
+                    <!-- Chi sei: foto e dati da DummyJSON (li crea il JS) -->
+                    <div class="col-md-6">
+                        <div id="profilo" class="d-flex align-items-center gap-3"></div>
+                    </div>
+                    <!-- Le tue letture preferite: calcolate dai tuoi libri -->
+                    <div class="col-md-6">
+                        <!-- Stesso carattere dei titoli delle sezioni, ma più piccolo (sottotitolo) -->
+                        <h3 class="titoloSezione sottotitolo mb-2"><span class="flowers">❀</span> Le tue letture preferite</h3>
+                        <ul id="preferiti" class="list-unstyled m-0"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Da 992px in su: libreria a sinistra, libro del mese a destra (vedi style.css).
+             Sotto i 992px è un normale contenitore: le sezioni stanno una sotto l'altra -->
+        <div id="colonneHome">
+            <!-- ===== LIBRERIA ===== -->
+            <section id="secLibrary" class="vetro rounded-4 shadow-sm p-4 mt-4">
+                <!-- Intestazione: titolo (centrato su smartphone, a sinistra da tablet in su) e menu ⋯ nell'angolo -->
+                <div class="position-relative mb-3">
+                    <h2 class="titoloSezione m-0 text-center text-md-start"><span class="flowers">✿</span> La tua libreria</h2>
+                    <div class="dropdown position-absolute top-50 end-0 translate-middle-y">
+                        <button type="button" class="btn btn-sm bottoneAzioni" data-bs-toggle="dropdown"
+                            aria-expanded="false" aria-label="Azioni per la libreria">⋯</button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <!-- "Svuota tutto" sta nel menu: è un'azione rischiosa.
+                                 Non svuota direttamente: apre la modale di conferma -->
+                            <button id="svuotaTutto" type="button" class="dropdown-item text-danger"
+                                data-bs-toggle="modal" data-bs-target="#modaleSvuota">
+                                <i class="fa-solid fa-trash-can me-2"></i>Svuota tutto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ricerca su una riga sua, larga quanto la sezione -->
+                <input type="search" id="searchInput" class="form-control rounded-pill px-3 mb-3"
+                    placeholder="Cerca per titolo o autore..." aria-label="Cerca per titolo o autore">
+
+                <!-- Scaffali a schede: la scheda scelta ha la classe "active" e aria-pressed="true".
+                     Il numero tra parentesi lo aggiorna il JS (aggiornaContatore) -->
+                <div id="schedeScaffali" class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtra per scaffale">
+                    <button type="button" class="btn btn-sm btn-outline-lybra rounded-pill active" data-scaffale="tutti"
+                        aria-pressed="true">Tutti</button>
+                    <button type="button" class="btn btn-sm btn-outline-lybra rounded-pill" data-scaffale="reading"
+                        aria-pressed="false">Sto leggendo</button>
+                    <button type="button" class="btn btn-sm btn-outline-lybra rounded-pill" data-scaffale="read"
+                        aria-pressed="false">Letti</button>
+                    <button type="button" class="btn btn-sm btn-outline-lybra rounded-pill" data-scaffale="wishlist"
+                        aria-pressed="false">Voglio leggere</button>
+                </div>
+
+                <!-- Ordinamento -->
+                <div id="filtri" class="d-flex flex-wrap gap-2 mb-3">
+
+                    <label for="ordinamento" class="visually-hidden">Ordina</label>
+                    <!-- Sempre attiva. Le opzioni sono raggruppate con <optgroup> (titolo non selezionabile).
+                         Titolo e anno valgono per ogni scaffale; per voto e completamento
+                         il JS passa da solo allo scaffale giusto -->
+                    <select id="ordinamento" class="form-select form-select-sm rounded-pill">
+                        <option value="nessuno" selected>Ordina: nessuno</option>
+                        <optgroup label="Titolo">
+                            <option value="titolo-asc">Titolo: A → Z</option>
+                            <option value="titolo-desc">Titolo: Z → A</option>
+                        </optgroup>
+                        <optgroup label="Anno">
+                            <option value="anno-asc">Anno: dal più vecchio</option>
+                            <option value="anno-desc">Anno: dal più recente</option>
+                        </optgroup>
+                        <optgroup label="Voto (letti)">
+                            <option value="voto-desc">Voto: dal più alto</option>
+                            <option value="voto-asc">Voto: dal più basso</option>
+                        </optgroup>
+                        <optgroup label="Completamento (sto leggendo)">
+                            <option value="perc-desc">Completamento: dal più alto</option>
+                            <option value="perc-asc">Completamento: dal più basso</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- Le schede dei libri (le crea il JS) -->
+                <div id="lista">
+                    <ul id="ulLista" class="list-unstyled m-0"></ul>
+                </div>
+            </section>
+
+            <!-- ===== LIBRO DEL MESE =====
+                 Il JS lo prende da Open Library e cambia ogni mese.
+                 Visibile anche su smartphone: lì la copertina va sopra il testo -->
+            <section id="bookMonth" class="vetro rounded-4 shadow-sm p-4 mt-4">
+                <h2 class="titoloSezione mb-1"><span class="flowers">✿</span> Libro del mese</h2>
+                <!-- Mese corrente (es. "Novembre 2026"): lo scrive il JS -->
+                <p id="meseCorrente" class="small text-body-secondary mb-2"></p>
+
+                <!-- Caricamento: visibile all'inizio (niente hidden), il JS lo nasconde alla fine -->
+                <div id="meseSpinner" class="small text-body-secondary">
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    Cerco il libro del mese...
+                </div>
+
+                <!-- Se Open Library non risponde -->
+                <p id="meseErrore" class="fst-italic text-body-secondary m-0" hidden>
+                    Il libro del mese non è disponibile in questo momento. Riprova più tardi.
+                </p>
+
+                <!-- Il libro: nascosto finché il JS non lo riempie.
+                     Griglia di Bootstrap al posto del float: testo a sinistra e copertina a destra
+                     (copertina sopra su smartphone, con order-*), e il riquadro contiene sempre la copertina -->
+                <div id="meseContenuto" class="row g-4" hidden>
+                    <div class="col-md-8 order-2 order-md-1">
+                        <h3 class="fs-5 mb-3"><span id="meseTitolo"></span> <span id="meseAutore"
+                                class="autoreMese"></span></h3>
+                        <p id="meseDescrizione" class="m-0 limitata"></p>
+                    <!-- Compare solo se la descrizione supera le 5 righe (ui/libroDelMese.js) -->
+                    <button type="button" id="meseLeggiTutto" class="btn btn-link btn-sm p-0 mt-1"
+                        aria-expanded="false" aria-controls="meseDescrizione" hidden>Leggi tutto</button>
+                    <a id="meseFonte" class="fonteDescrizione small mt-1" target="_blank" rel="noopener" hidden>Fonte: Wikipedia (CC BY-SA)</a>
+                    </div>
+                    <div class="col-md-4 order-1 order-md-2 text-center">
+                        <img id="meseCopertina" class="img-fluid rounded-3 shadow-sm" alt="" hidden>
+                    </div>
+                </div>
+
+                <div id="quotes">
+                    <p id="pQuotes"></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Tre parti: in colonna su smartphone, su una riga da tablet in su -->
+    <footer class="vetro rounded-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 py-3 px-3 px-md-4 mt-4">
+        <ul id="info" class="list-unstyled d-flex flex-wrap justify-content-center column-gap-3 m-0">
+            <li><a href="aboutUs.html" target="_blank">About us</a></li>
+            <li><a href="aboutUs.html#terms" target="_blank">Terms</a></li>
+            <li><a href="aboutUs.html#privacy" target="_blank">Privacy</a></li>
+            <li><a href="aboutUs.html#help" target="_blank">Help</a></li>
+        </ul>
+
+        <div id="social" class="d-flex gap-2">
+            <a href="https://github.com/lisasciacca" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/lisa-irene-sciacca/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        </div>
+
+        <!-- aria-hidden: il fiore è solo decorazione, gli screen reader lo saltano -->
+        <p id="copyright" class="small m-0">© 2026 Lisa Irene Sciacca <span class="flowers" aria-hidden="true">❀</span></p>
+    </footer>
+
+    <!-- ===== MODALE: AGGIUNGI LIBRO =====
+         modal fade: finestra sopra la pagina, con dissolvenza. Si apre dal bottone della hero -->
+    <div class="modal fade" id="modaleLibro" tabindex="-1" aria-labelledby="titoloModale" aria-hidden="true">
+        <!-- modal-lg: più larga; modal-dialog-centered: centrata in verticale;
+             modal-dialog-scrollable: se il contenuto è lungo scorre dentro la modale -->
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h2 class="modal-title titoloSezione" id="titoloModale">Aggiungi un nuovo libro</h2>
+                    <!-- data-bs-dismiss="modal": chiude la modale senza JavaScript -->
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- ===== RICERCA SU OPEN LIBRARY =====
+                         Sta FUORI dal <form>: così premendo Invio nella ricerca non si invia il form del libro -->
+                    <section class="cerca-section mb-4">
+                        <h3 class="fs-6 fw-semibold mb-2">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>Cerca su Open Library
+                        </h3>
+                        <div class="campo">
+                            <label for="cerca" class="visually-hidden">Cerca un libro</label>
+                            <input type="text" id="cerca" class="form-control rounded-pill"
+                                placeholder="es. harari, tolkien..." autocomplete="off">
+                        </div>
+
+                        <!-- hidden: nascosti all'inizio, il JS li mostra quando servono -->
+                        <div id="spinner" class="spinner small text-body-secondary mt-2" hidden>
+                            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                            Caricamento in corso...
+                        </div>
+                        <div id="errore" class="alert alert-danger py-2 mt-2 mb-0" role="alert" hidden></div>
+
+                        <!-- Lista dei risultati: vuota, la riempie il JS -->
+                        <ul id="risultati" class="risultati list-group mt-2"></ul>
+
+                        <!-- Avviso dopo "Usa": ricorda di scegliere lo scaffale -->
+                        <p id="avvisoScaffale" class="small text-body-secondary mt-2 mb-0" hidden>
+                            <i class="fa-solid fa-circle-info me-1"></i>Dati inseriti nel form: scegli lo scaffale e
+                            premi Aggiungi.
+                        </p>
+                    </section>
+
+                    <!-- Separatore tra ricerca e inserimento a mano -->
+                    <p class="separatore text-center text-body-secondary small mb-3">oppure inseriscilo a mano</p>
+
+                    <!-- novalidate: spegne i fumetti del browser, gli errori li mostra Bootstrap -->
+                    <form id="formLibro" class="row g-3" novalidate>
+                        <div class="col-12">
+                            <label for="title" class="form-label">Titolo *</label>
+                            <!-- pattern: almeno un carattere che non sia uno spazio -->
+                            <input type="text" id="title" class="form-control" placeholder="Titolo del libro"
+                                maxlength="100" pattern=".*\S.*" required>
+                            <!-- Messaggio d'errore: Bootstrap lo mostra solo se il campo prima è non valido -->
+                            <div class="invalid-feedback">Inserisci il titolo del libro.</div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="author" class="form-label">Autore</label>
+                            <input type="text" id="author" class="form-control" placeholder="Autore del libro"
+                                maxlength="60">
+                        </div>
+
+                        <div class="col-md-4">
+                            <!-- Il massimo (anno attuale) viene impostato dal JS -->
+                            <label for="year" class="form-label">Anno</label>
+                            <input type="number" id="year" class="form-control" placeholder="Anno">
+                            <div class="invalid-feedback">Inserisci un anno valido.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="genre" class="form-label">Genere</label>
+                            <select id="genre" class="form-select">
+                                <option selected value="">&nbsp</option>
+                                <option value="narrativa">Narrativa</option>
+                                <option value="poesia">Poesia</option>
+                                <option value="saggistica">Saggistica</option>
+                                <option value="romantico">Romantico</option>
+                                <option value="altro">Altro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="shelf" class="form-label">Scaffale *</label>
+                            <select id="shelf" class="form-select" required>
+                                <!-- value="" serve a required: senza, il valore sarebbe lo spazio &nbsp (non vuoto) -->
+                                <option selected value="">&nbsp</option>
+                                <option value="read">Letto</option>
+                                <option value="reading">Sto leggendo</option>
+                                <option value="wishlist">Voglio leggere</option>
+                            </select>
+                            <div class="invalid-feedback">Scegli uno scaffale.</div>
+                        </div>
+
+                        <!-- d-none: nascosto finché non si sceglie "Letto" o "Sto leggendo" (lo gestisce il JS) -->
+                        <div id="noteRe" class="col-12 d-none">
+                            <div class="row g-3">
+                                <div class="col-md-9">
+                                    <label for="noteRecensione" class="form-label">Recensione</label>
+                                    <textarea id="noteRecensione" class="form-control"
+                                        placeholder="Scrivi qua la tua recensione o nota" rows="4"
+                                        maxlength="1000"></textarea>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="rating" class="form-label">Valutazione</label>
+                                    <!-- Input numerico: min e max fanno il controllo 0-100 -->
+                                    <input type="number" id="rating" class="form-control" min="0" max="100"
+                                        placeholder="0-100">
+                                    <div class="invalid-feedback">Da 0 a 100.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer justify-content-between">
+                    <p class="m-0 small">*Campi obbligatori</p>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill"
+                            data-bs-dismiss="modal">Annulla</button>
+                        <!-- form="formLibro": il bottone sta fuori dal <form> (nel footer della modale)
+                             ma invia comunque quel form, perché è collegato tramite il suo id -->
+                        <button type="submit" form="formLibro" class="start btn btn-lybra rounded-pill px-4">
+                            Aggiungi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALE: SVUOTA TUTTO =====
+         Conferma prima di cancellare tutti i libri -->
+    <div class="modal fade" id="modaleSvuota" tabindex="-1" aria-labelledby="titoloSvuota" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titoloSvuota">Svuotare la libreria?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="m-0">Tutti i libri e le recensioni verranno eliminati dal browser. Non si può annullare.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill"
+                        data-bs-dismiss="modal">Annulla</button>
+                    <!-- Solo questo bottone svuota davvero (listener in ui/libreria.js) -->
+                    <button type="button" id="confermaSvuota" class="btn btn-danger rounded-pill">Svuota tutto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALE: LIBRO GIÀ PRESENTE =====
+         Compare al posto di "Aggiungi" se il libro è già in libreria. Il testo lo riempie il JS.
+         data-bs-backdrop="static": il click fuori non la chiude (il JS torna al form) -->
+    <div class="modal fade" id="modaleDuplicato" tabindex="-1" aria-labelledby="titoloDuplicato" aria-hidden="true"
+        data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titoloDuplicato">
+                        <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Libro già presente
+                    </h2>
+                    <!-- La X torna al form (come Annulla), così i dati inseriti non si perdono -->
+                    <button type="button" class="btn-close" data-bs-toggle="modal" data-bs-target="#modaleLibro"
+                        aria-label="Torna al form"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2"><strong id="duplicatoTitolo"></strong> è già nella tua libreria<span
+                            id="duplicatoInfo"></span>.</p>
+                    <p class="m-0">Vuoi aggiungerlo comunque?</p>
+                </div>
+                <div class="modal-footer">
+                    <!-- Annulla: chiude l'avviso e riapre "Aggiungi" con i dati ancora nel form -->
+                    <button type="button" id="annullaDuplicato" class="btn btn-outline-secondary rounded-pill"
+                        data-bs-toggle="modal" data-bs-target="#modaleLibro">Annulla</button>
+                    <button type="button" id="confermaDuplicato" class="btn btn-lybra rounded-pill">Aggiungi
+                        comunque</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALE: DETTAGLI DI UN LIBRO (da Open Library) =====
+         Si apre cliccando un risultato della ricerca o un libro della libreria.
+         Il contenuto lo riempie il JS.
+         data-bs-backdrop="static": cliccando fuori la modale NON si chiude da sola;
+         il JS intercetta quel click e torna alla ricerca -->
+    <div class="modal fade" id="modaleDettagli" tabindex="-1" aria-labelledby="titoloDettagli" aria-hidden="true"
+        data-bs-backdrop="static">
+        <!-- Senza modal-dialog-scrollable: niente barra di scorrimento interna,
+             la modale si allunga quanto serve al contenuto -->
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <div class="modal-header">
+                    <h2 class="modal-title titoloSezione" id="titoloDettagli">Dettagli</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <!-- Copertina a sinistra (sopra, su smartphone) -->
+                        <div class="col-md-4 text-center">
+                            <img id="dettagliCopertina" class="img-fluid rounded-3 shadow-sm" alt="" hidden>
+                            <p id="dettagliNoCopertina" class="text-body-secondary small" hidden>Copertina non disponibile</p>
+                        </div>
+                        <!-- Dati a destra -->
+                        <div class="col-md-8">
+                            <p id="dettagliAutore" class="fst-italic mb-1"></p>
+                            <p id="dettagliInfo" class="small text-body-secondary mb-3"></p>
+                            <!-- La descrizione arriva da una seconda richiesta: qui spinner ed errore propri -->
+                            <div id="dettagliSpinner" class="small text-body-secondary" hidden>
+                                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                Caricamento della descrizione...
+                            </div>
+                            <div id="dettagliErrore" class="alert alert-danger py-2" role="alert" hidden></div>
+                            <p id="dettagliDescrizione" class="m-0"></p>
+                            <a id="dettagliFonte" class="fonteDescrizione small mt-1" target="_blank" rel="noopener" hidden>Fonte: Wikipedia (CC BY-SA)</a>
+                            <!-- Solo per i libri della libreria: la tua recensione o le tue note -->
+                            <div id="dettagliPersonale" class="mt-3" hidden>
+                                <h3 id="dettagliPersonaleTitolo" class="fs-6 fw-semibold mb-1"></h3>
+                                <p id="dettagliPersonaleTesto" class="m-0"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer justify-content-between">
+                    <!-- data-bs-toggle + data-bs-target: chiude questa modale e riapre "Aggiungi" -->
+                    <button type="button" id="tornaRicerca" class="btn btn-outline-secondary rounded-pill"
+                        data-bs-toggle="modal" data-bs-target="#modaleLibro">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Torna alla ricerca
+                    </button>
+                    <!-- Anche qui Bootstrap riapre "Aggiungi"; il JS prima copia i dati nel form -->
+                    <button type="button" id="usaDaDettagli" class="btn btn-lybra rounded-pill"
+                        data-bs-toggle="modal" data-bs-target="#modaleLibro">Usa questo libro</button>
+                    <!-- Solo quando i dettagli sono aperti dalla libreria (il JS gestisce hidden) -->
+                    <button type="button" id="chiudiDettagli" class="btn btn-outline-secondary rounded-pill ms-auto"
+                        data-bs-dismiss="modal" hidden>Chiudi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifica di conferma: nascosta (d-none) finché il JS non la mostra.
+         position-fixed bottom-0 end-0: fissa in basso a destra, visibile ovunque -->
+    <div id="notifica" class="alert alert-success d-none position-fixed bottom-0 end-0 m-3 z-3" role="alert"></div>
+
+    <!-- JavaScript di Bootstrap: serve per la modale, i menu a tendina e l'apertura del profilo (collapse).
+         Va caricato PRIMA del nostro main.js, che usa l'oggetto "bootstrap" -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- type="module": main.js importa da solo tutti gli altri file (classes/, api/, storage/, ui/).
+         I moduli non funzionano aprendo il file con un doppio clic (file://): serve Live Server -->
+    <script type="module" src="assets/js/main.js"></script>
+</body>
+
+</html>
