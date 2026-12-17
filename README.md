@@ -58,7 +58,7 @@
 
 1. **Clona il repository**:
    ```bash
-   git clone https://github.com/lisasciacca/Lybra-libreria-digitale
+   git clone https://github.com/lisasciacca/Lybra---libreria-digitale
    ```
 
 2. **Apri l'applicazione**:
